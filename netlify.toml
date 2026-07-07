@@ -1,0 +1,28 @@
+[build]
+  command = "node scripts/build-config.js"
+  publish = "."
+
+[build.environment]
+  API_BASE_URL = "http://localhost:4000/api"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Content-Security-Policy = """
+      default-src 'self';
+      script-src 'self';
+      style-src 'self' https://fonts.googleapis.com 'unsafe-inline';
+      font-src 'self' https://fonts.gstatic.com;
+      connect-src 'self' https://*.netlify.app http://localhost:4000;
+      frame-ancestors 'none';
+      form-action 'self';
+      base-uri 'self';
+    """

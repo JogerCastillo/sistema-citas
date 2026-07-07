@@ -1,0 +1,20 @@
+# ==========================================================================
+# Archivos que NO deben subirse al repositorio (seguridad y privacidad)
+# ==========================================================================
+
+# Configuración del frontend (contiene URL de API y rutas internas)
+config/config.js
+
+# Backend: variables de entorno con secretos (JWT, passwords, etc.)
+backend/.env
+
+# Backend: datos de usuarios y citas (información sensible)
+backend/data/
+
+# Backend: dependencias (se regeneran con npm install)
+backend/node_modules/
+
+# Logs de depuración
+backend/npm-debug.log*
+backend/yarn-debug.log*
+backend/yarn-error.log*

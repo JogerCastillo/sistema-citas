@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestor de Citas | Portafolio</title>
+  <meta name="description" content="Aplicacion para gestionar citas, clientes y estados operativos con API y modo local de respaldo.">
+
+  <!-- Content Security Policy -->
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self';
+    style-src 'self' https://fonts.googleapis.com 'unsafe-inline';
+    font-src 'self' https://fonts.gstatic.com;
+    connect-src 'self' http://localhost:4000 https://*.netlify.app;
+    frame-ancestors 'none';
+    form-action 'self';
+    base-uri 'self';
+  ">
+
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Literata:opsz,wght@7..72,600;7..72,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <div class="brand">
+        <span class="brand__square"></span>
+        <div>
+          <p class="brand__label">Portafolio profesional</p>
+          <h1>Sistema de Gestion de Citas</h1>
+        </div>
+      </div>
+      <div class="topbar__meta">
+        <p class="topbar__note">Pensado para operaciones reales de agenda y atencion al cliente.</p>
+        <p class="topbar__status" id="data-source-status">Modo de datos: conectando...</p>
+      </div>
+      <div class="session-chip" id="session-chip" hidden>
+        <p class="session-chip__user" id="session-user"></p>
+        <button type="button" class="btn btn--table" id="logout-btn">Cerrar sesion</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="notice-banner" id="system-notice" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <section class="container hero reveal" aria-labelledby="hero-title">
+    <div class="hero__copy">
+      <p class="hero__eyebrow">Agenda operativa para negocios que necesitan control sin fricción</p>
+      <h2 id="hero-title">Un sistema de citas pensado para vender confianza antes que funcionalidad.</h2>
+      <p class="hero__text">La experiencia prioriza claridad, velocidad y continuidad. Si la API esta lista, trabaja conectada; si no, mantiene la operacion con almacenamiento local sin romper el flujo.</p>
+    </div>
+
+    <div class="hero__stack" aria-label="Capacidades principales">
+      <article class="hero-card">
+        <p class="hero-card__label">Arquitectura</p>
+        <strong>Frontend limpio, API protegida y persistencia simple.</strong>
+        <span>Separacion clara entre interfaz, logica y almacenamiento.</span>
+      </article>
+      <article class="hero-card">
+        <p class="hero-card__label">Operacion</p>
+        <strong>Flujo real de trabajo con estados, filtros y trazabilidad.</strong>
+        <span>Diseñado para leer agenda y actuar rapido.</span>
+      </article>
+      <article class="hero-card">
+        <p class="hero-card__label">Respaldo</p>
+        <strong>Modo local para que la demo siga viva aun sin backend.</strong>
+        <span>La experiencia no se cae por una dependencia temporal.</span>
+      </article>
+    </div>
+  </section>
+
+  <main class="container layout" id="main-content">
+    <section class="panel auth-panel reveal" id="auth-panel" aria-labelledby="auth-title">
+      <div class="panel__header">
+        <h2 id="auth-title">Acceso al sistema</h2>
+        <p>Inicia sesion para operar con la API y habilitar permisos por rol.</p>
+      </div>
+
+      <form id="auth-form" class="form auth-form" novalidate>
+        <div class="field-row">
+          <div class="field-group">
+            <label for="auth-email">Correo</label>
+            <input id="auth-email" type="email" required placeholder="admin@sistemacitas.local">
+          </div>
+          <div class="field-group">
+            <label for="auth-password">Contrasena</label>
+            <input id="auth-password" type="password" required placeholder="******">
+          </div>
+        </div>
+        <div class="form__actions">
+          <button type="submit" class="btn btn--primary">Ingresar</button>
+        </div>
+      </form>
+
+      <p class="auth-panel__hint">Consulta el README para configurar usuarios de desarrollo y activar la API local.</p>
+    </section>
+
+    <section class="panel panel--locked reveal" id="locked-panel" hidden>
+      <h2>Sesion requerida</h2>
+      <p>La API esta disponible, pero esta vista necesita una sesion activa para operar la agenda.</p>
+    </section>
+
+    <section class="kpi-grid reveal" aria-label="Indicadores principales">
+      <article class="kpi-card">
+        <p>Citas hoy</p>
+        <strong id="kpi-today">0</strong>
+      </article>
+      <article class="kpi-card">
+        <p>Citas pendientes</p>
+        <strong id="kpi-pending">0</strong>
+      </article>
+      <article class="kpi-card">
+        <p>Citas completadas</p>
+        <strong id="kpi-completed">0</strong>
+      </article>
+      <article class="kpi-card">
+        <p>Clientes unicos</p>
+        <strong id="kpi-clients">0</strong>
+      </article>
+    </section>
+
+    <section class="panel panel--form reveal" aria-labelledby="form-title">
+      <div class="panel__header">
+        <h2 id="form-title">Registrar o editar cita</h2>
+        <p id="form-mode">Modo actual: nueva cita</p>
+      </div>
+
+      <form id="appointment-form" class="form" novalidate>
+        <input type="hidden" id="appointment-id">
+
+        <div class="field-group">
+          <label for="client-name">Nombre del cliente</label>
+          <input id="client-name" name="clientName" type="text" required maxlength="80" placeholder="Ej: Laura Ramirez">
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="client-phone">Telefono</label>
+            <input id="client-phone" name="clientPhone" type="tel" required maxlength="20" placeholder="Ej: +57 300 123 4567">
+          </div>
+          <div class="field-group">
+            <label for="service">Servicio</label>
+            <input id="service" name="service" type="text" required maxlength="80" placeholder="Ej: Consulta inicial">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="date">Fecha</label>
+            <input id="date" name="date" type="date" required>
+          </div>
+          <div class="field-group">
+            <label for="time">Hora</label>
+            <input id="time" name="time" type="time" required>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="status">Estado</label>
+          <select id="status" name="status" required>
+            <option value="pendiente">Pendiente</option>
+            <option value="confirmada">Confirmada</option>
+            <option value="completada">Completada</option>
+            <option value="cancelada">Cancelada</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="notes">Notas</label>
+          <textarea id="notes" name="notes" rows="3" maxlength="280" placeholder="Notas de contexto para el equipo"></textarea>
+        </div>
+
+        <div class="form__actions">
+          <button type="submit" class="btn btn--primary" id="submit-btn">Guardar cita</button>
+          <button type="button" class="btn btn--neutral" id="cancel-edit-btn">Cancelar edicion</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel panel--table reveal" aria-labelledby="table-title">
+      <div class="panel__header">
+        <h2 id="table-title">Agenda de citas</h2>
+        <p>Filtra, ordena y gestiona el flujo operativo.</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar__search">
+          <label for="search" class="sr-only">Buscar</label>
+          <input id="search" type="search" placeholder="Buscar por cliente, telefono o servicio">
+        </div>
+
+        <div class="toolbar__filters">
+          <label for="filter-status">Estado</label>
+          <select id="filter-status">
+            <option value="todos">Todos</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="confirmada">Confirmada</option>
+            <option value="completada">Completada</option>
+            <option value="cancelada">Cancelada</option>
+          </select>
+
+          <label for="filter-date">Fecha</label>
+          <input id="filter-date" type="date">
+        </div>
+      </div>
+
+      <div class="table-wrap" role="region" aria-label="Listado de citas">
+        <table>
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Servicio</th>
+              <th>Fecha</th>
+              <th>Hora</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="appointment-body"></tbody>
+        </table>
+      </div>
+
+      <p id="empty-state" class="empty-state">No hay registros para mostrar con estos filtros.</p>
+    </section>
+  </main>
+
+  <template id="row-template">
+    <tr>
+      <td>
+        <div class="client-cell">
+          <strong data-client-name></strong>
+          <span data-client-phone></span>
+        </div>
+      </td>
+      <td data-service></td>
+      <td data-date></td>
+      <td data-time></td>
+      <td><span class="status-pill" data-status></span></td>
+      <td>
+        <div class="row-actions">
+          <button type="button" class="btn btn--table" data-action="toggle">Cambiar estado</button>
+          <button type="button" class="btn btn--table" data-action="edit">Editar</button>
+          <button type="button" class="btn btn--table-danger" data-action="delete">Eliminar</button>
+        </div>
+      </td>
+    </tr>
+  </template>
+
+  <script src="config/config.js"></script>
+
+  <script>
+    (function() {
+      var els = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window && els.length) {
+        var obs = new IntersectionObserver(function(entries) {
+          entries.forEach(function(entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              obs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+        els.forEach(function(el) { obs.observe(el); });
+      } else {
+        els.forEach(function(el) { el.classList.add('is-visible'); });
+      }
+    })();
+  </script>
+  <script src="js/app.js"></script>
+</body>
+</html>
