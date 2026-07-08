@@ -18,7 +18,7 @@
       script-src 'self';
       style-src 'self' https://fonts.googleapis.com 'unsafe-inline';
       font-src 'self' https://fonts.gstatic.com;
-      connect-src 'self' https://*.netlify.app http://localhost:4000;
+      connect-src 'self' https://*.netlify.app https://sistema-agenda-citas-api.onrender.com http://localhost:4000;
       frame-ancestors 'none';
       form-action 'self';
       base-uri 'self';

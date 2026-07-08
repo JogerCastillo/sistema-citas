@@ -8,10 +8,11 @@
 
   <meta http-equiv="Content-Security-Policy" content="
     default-src 'self';
+    img-src 'self' data:;
     script-src 'self' 'unsafe-inline';
     style-src 'self' https://fonts.googleapis.com 'unsafe-inline';
     font-src 'self' https://fonts.gstatic.com;
-    connect-src 'self' http://localhost:4000 http://localhost:5173 https://*.netlify.app ws://localhost:5173;
+    connect-src 'self' http://localhost:4000 http://localhost:5173 https://*.netlify.app https://sistema-agenda-citas-api.onrender.com ws://localhost:5173;
     frame-ancestors 'none';
     form-action 'self';
     base-uri 'self';
