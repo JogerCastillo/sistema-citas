@@ -1,279 +1,310 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gestor de Citas | Portafolio</title>
-  <meta name="description" content="Aplicacion para gestionar citas, clientes y estados operativos con API y modo local de respaldo.">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de Citas | Portafolio</title>
+  <meta name="description" content="Sistema profesional de gestión de citas con respaldo local y API." />
 
-  <!-- Content Security Policy -->
   <meta http-equiv="Content-Security-Policy" content="
     default-src 'self';
-    script-src 'self';
+    script-src 'self' 'unsafe-inline';
     style-src 'self' https://fonts.googleapis.com 'unsafe-inline';
     font-src 'self' https://fonts.gstatic.com;
-    connect-src 'self' http://localhost:4000 https://*.netlify.app;
+    connect-src 'self' http://localhost:4000 http://localhost:5173 https://*.netlify.app ws://localhost:5173;
     frame-ancestors 'none';
     form-action 'self';
     base-uri 'self';
   ">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
 
-  <meta http-equiv="X-Content-Type-Options" content="nosniff">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Literata:opsz,wght@7..72,600;7..72,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="/src/main.ts"></script>
 </head>
-<body>
-  <header class="topbar">
-    <div class="container topbar__inner">
-      <div class="brand">
-        <span class="brand__square"></span>
+<body class="bg-bg text-ink antialiased min-h-screen dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300">
+
+  <!-- ─── Topbar ─── -->
+  <header class="sticky top-0 z-50 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-line dark:border-slate-800 transition-colors duration-300">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-accent-600 shadow-sm flex-shrink-0 relative overflow-hidden">
+          <div class="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent"></div>
+        </div>
         <div>
-          <p class="brand__label">Portafolio profesional</p>
-          <h1>Sistema de Gestion de Citas</h1>
+          <p class="text-[0.65rem] uppercase tracking-widest text-muted font-bold leading-tight">Portafolio profesional</p>
+          <h1 class="text-base sm:text-lg font-extrabold text-ink dark:text-slate-100 -tracking-[0.02em]">Gestión de Citas</h1>
         </div>
       </div>
-      <div class="topbar__meta">
-        <p class="topbar__note">Pensado para operaciones reales de agenda y atencion al cliente.</p>
-        <p class="topbar__status" id="data-source-status">Modo de datos: conectando...</p>
-      </div>
-      <div class="session-chip" id="session-chip" hidden>
-        <p class="session-chip__user" id="session-user"></p>
-        <button type="button" class="btn btn--table" id="logout-btn">Cerrar sesion</button>
+
+      <div class="flex items-center gap-3 sm:gap-5">
+        <div class="hidden sm:block text-right">
+          <p class="text-xs text-muted max-w-[240px] leading-tight">Pensado para operaciones reales de agenda y atención al cliente.</p>
+          <p class="text-xs font-bold text-brand-600 dark:text-brand-400 mt-0.5" id="data-source-status">Modo de datos: conectando…</p>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" type="button" class="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-surface-soft dark:hover:bg-slate-800 transition-colors" aria-label="Cambiar tema">
+          <svg class="w-5 h-5 text-muted dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg class="w-5 h-5 text-slate-400 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+
+        <!-- Session Chip -->
+        <div class="hidden items-center gap-2" id="session-chip">
+          <span class="text-xs font-bold text-ink-soft dark:text-slate-300" id="session-user"></span>
+          <button type="button" class="text-xs font-semibold px-3 py-1.5 rounded-full border border-line dark:border-slate-700 text-muted hover:bg-surface-soft dark:hover:bg-slate-800 transition-colors" id="logout-btn">Cerrar sesión</button>
+        </div>
       </div>
     </div>
   </header>
 
-  <div class="container">
-    <div class="notice-banner" id="system-notice" role="status" aria-live="polite" hidden></div>
-  </div>
+  <!-- ─── Notice Banner ─── -->
+  <div class="max-w-6xl mx-auto px-4 mt-4" id="system-notice" role="status" aria-live="polite" hidden></div>
 
-  <section class="container hero reveal" aria-labelledby="hero-title">
-    <div class="hero__copy">
-      <p class="hero__eyebrow">Agenda operativa para negocios que necesitan control sin fricción</p>
-      <h2 id="hero-title">Un sistema de citas pensado para vender confianza antes que funcionalidad.</h2>
-      <p class="hero__text">La experiencia prioriza claridad, velocidad y continuidad. Si la API esta lista, trabaja conectada; si no, mantiene la operacion con almacenamiento local sin romper el flujo.</p>
-    </div>
+  <!-- ─── Hero ─── -->
+  <section data-reveal class="max-w-6xl mx-auto px-4 pt-6 pb-2">
+    <div class="grid md:grid-cols-[1.3fr_0.7fr] gap-5">
+      <div class="rounded-2xl border border-brand-600/10 bg-white/70 dark:bg-slate-900/70 dark:border-brand-400/10 backdrop-blur-md shadow-lg p-6 md:p-7 relative overflow-hidden">
+        <div class="absolute -top-1/2 -right-1/4 w-72 h-72 rounded-full bg-gradient-to-br from-brand-600/5 to-transparent pointer-events-none"></div>
+        <p class="text-[0.7rem] uppercase tracking-widest font-extrabold text-accent-600 dark:text-accent-400 mb-2 after:block after:w-8 after:h-0.5 after:mt-2 after:rounded-full after:bg-gradient-to-r after:from-accent-500 after:to-accent-400">Agenda operativa</p>
+        <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold font-serif leading-[1.1] max-w-[15ch] text-ink dark:text-slate-100">Un sistema de citas pensado para vender confianza.</h2>
+        <p class="mt-3 text-muted dark:text-slate-400 text-sm leading-relaxed max-w-[58ch]">La experiencia prioriza claridad, velocidad y continuidad. Si la API está lista, trabaja conectada; si no, mantiene la operación con almacenamiento local sin romper el flujo.</p>
+      </div>
 
-    <div class="hero__stack" aria-label="Capacidades principales">
-      <article class="hero-card">
-        <p class="hero-card__label">Arquitectura</p>
-        <strong>Frontend limpio, API protegida y persistencia simple.</strong>
-        <span>Separacion clara entre interfaz, logica y almacenamiento.</span>
-      </article>
-      <article class="hero-card">
-        <p class="hero-card__label">Operacion</p>
-        <strong>Flujo real de trabajo con estados, filtros y trazabilidad.</strong>
-        <span>Diseñado para leer agenda y actuar rapido.</span>
-      </article>
-      <article class="hero-card">
-        <p class="hero-card__label">Respaldo</p>
-        <strong>Modo local para que la demo siga viva aun sin backend.</strong>
-        <span>La experiencia no se cae por una dependencia temporal.</span>
-      </article>
+      <div class="grid gap-3">
+        <div class="rounded-xl bg-white/95 dark:bg-slate-900/95 border border-line dark:border-slate-800 p-4 hover:shadow-md hover:border-brand-600/20 dark:hover:border-brand-400/20 transition-all duration-300 relative group">
+          <span class="text-[0.65rem] uppercase tracking-widest font-extrabold text-brand-600 dark:text-brand-400">Arquitectura</span>
+          <strong class="block text-sm text-ink dark:text-slate-200 mt-1">Frontend limpio, API protegida y persistencia simple.</strong>
+          <span class="block text-xs text-muted dark:text-slate-400 mt-1.5">Separación clara entre interfaz, lógica y almacenamiento.</span>
+        </div>
+        <div class="rounded-xl bg-white/95 dark:bg-slate-900/95 border border-line dark:border-slate-800 p-4 hover:shadow-md hover:border-brand-600/20 dark:hover:border-brand-400/20 transition-all duration-300 relative group">
+          <span class="text-[0.65rem] uppercase tracking-widest font-extrabold text-brand-600 dark:text-brand-400">Operación</span>
+          <strong class="block text-sm text-ink dark:text-slate-200 mt-1">Flujo real de trabajo con estados, filtros y trazabilidad.</strong>
+          <span class="block text-xs text-muted dark:text-slate-400 mt-1.5">Diseñado para leer la agenda y actuar rápido.</span>
+        </div>
+        <div class="rounded-xl bg-white/95 dark:bg-slate-900/95 border border-line dark:border-slate-800 p-4 hover:shadow-md hover:border-brand-600/20 dark:hover:border-brand-400/20 transition-all duration-300 relative group">
+          <span class="text-[0.65rem] uppercase tracking-widest font-extrabold text-brand-600 dark:text-brand-400">Respaldo</span>
+          <strong class="block text-sm text-ink dark:text-slate-200 mt-1">Modo local para que la demo siga viva sin backend.</strong>
+          <span class="block text-xs text-muted dark:text-slate-400 mt-1.5">La experiencia no se cae por una dependencia temporal.</span>
+        </div>
+      </div>
     </div>
   </section>
 
-  <main class="container layout" id="main-content">
-    <section class="panel auth-panel reveal" id="auth-panel" aria-labelledby="auth-title">
-      <div class="panel__header">
-        <h2 id="auth-title">Acceso al sistema</h2>
-        <p>Inicia sesion para operar con la API y habilitar permisos por rol.</p>
+  <!-- ─── Main Content ─── -->
+  <main class="max-w-6xl mx-auto px-4 pb-10 grid gap-5 mt-2">
+
+    <!-- Auth Panel -->
+    <section data-reveal class="auth-panel max-w-lg mx-auto w-full" id="auth-panel" aria-labelledby="auth-title">
+      <div class="rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-5 md:p-6">
+        <div class="mb-4">
+          <h2 id="auth-title" class="text-lg font-extrabold text-ink dark:text-slate-100">Acceso al sistema</h2>
+          <p class="text-sm text-muted dark:text-slate-400 mt-1">Inicia sesión para operar con la API y habilitar permisos por rol.</p>
+        </div>
+        <form id="auth-form" class="grid gap-4" novalidate>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div class="grid gap-1.5">
+              <label for="auth-email" class="text-xs font-semibold text-ink-soft dark:text-slate-300">Correo</label>
+              <input id="auth-email" type="email" required placeholder="admin@sistemacitas.local" class="w-full rounded-lg border border-line-strong dark:border-slate-700 bg-surface-warm dark:bg-slate-800 px-3 py-2.5 text-sm text-ink dark:text-slate-200 placeholder:text-muted-light focus:border-brand-600 focus:ring-3 focus:ring-brand-600/15 outline-none transition-all" />
+            </div>
+            <div class="grid gap-1.5">
+              <label for="auth-password" class="text-xs font-semibold text-ink-soft dark:text-slate-300">Contraseña</label>
+              <input id="auth-password" type="password" required placeholder="******" class="w-full rounded-lg border border-line-strong dark:border-slate-700 bg-surface-warm dark:bg-slate-800 px-3 py-2.5 text-sm text-ink dark:text-slate-200 placeholder:text-muted-light focus:border-brand-600 focus:ring-3 focus:ring-brand-600/15 outline-none transition-all" />
+            </div>
+          </div>
+          <div>
+            <button type="submit" class="btn--primary">Ingresar</button>
+          </div>
+        </form>
+        <p class="text-xs text-muted dark:text-slate-500 text-center mt-4">Consulta el README para configurar usuarios de desarrollo.</p>
       </div>
-
-      <form id="auth-form" class="form auth-form" novalidate>
-        <div class="field-row">
-          <div class="field-group">
-            <label for="auth-email">Correo</label>
-            <input id="auth-email" type="email" required placeholder="admin@sistemacitas.local">
-          </div>
-          <div class="field-group">
-            <label for="auth-password">Contrasena</label>
-            <input id="auth-password" type="password" required placeholder="******">
-          </div>
-        </div>
-        <div class="form__actions">
-          <button type="submit" class="btn btn--primary">Ingresar</button>
-        </div>
-      </form>
-
-      <p class="auth-panel__hint">Consulta el README para configurar usuarios de desarrollo y activar la API local.</p>
     </section>
 
-    <section class="panel panel--locked reveal" id="locked-panel" hidden>
-      <h2>Sesion requerida</h2>
-      <p>La API esta disponible, pero esta vista necesita una sesion activa para operar la agenda.</p>
+    <!-- Locked Panel -->
+    <section data-reveal class="rounded-2xl border-2 border-dashed border-line-strong dark:border-slate-700 text-center p-8" id="locked-panel" hidden>
+      <h2 class="text-lg font-extrabold text-ink dark:text-slate-100 mb-2">Sesión requerida</h2>
+      <p class="text-sm text-muted dark:text-slate-400">La API está disponible, pero esta vista necesita una sesión activa para operar la agenda.</p>
     </section>
 
-    <section class="kpi-grid reveal" aria-label="Indicadores principales">
-      <article class="kpi-card">
-        <p>Citas hoy</p>
-        <strong id="kpi-today">0</strong>
+    <!-- KPI Grid -->
+    <section data-reveal class="kpi-grid grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4" id="kpi-grid" aria-label="Indicadores principales">
+      <article class="kpi-card rounded-xl bg-white dark:bg-slate-900 border border-line dark:border-slate-800 shadow-sm p-4 md:p-5 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-brand-400 to-brand-600 rounded-t-xl"></div>
+        <p class="text-[0.7rem] uppercase tracking-wider font-semibold text-muted">Citas hoy</p>
+        <strong class="block mt-1.5 text-2xl md:text-3xl font-extrabold text-ink dark:text-slate-100" id="kpi-today">0</strong>
       </article>
-      <article class="kpi-card">
-        <p>Citas pendientes</p>
-        <strong id="kpi-pending">0</strong>
+      <article class="kpi-card rounded-xl bg-white dark:bg-slate-900 border border-line dark:border-slate-800 shadow-sm p-4 md:p-5 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-accent-400 to-accent-600 rounded-t-xl"></div>
+        <p class="text-[0.7rem] uppercase tracking-wider font-semibold text-muted">Pendientes</p>
+        <strong class="block mt-1.5 text-2xl md:text-3xl font-extrabold text-ink dark:text-slate-100" id="kpi-pending">0</strong>
       </article>
-      <article class="kpi-card">
-        <p>Citas completadas</p>
-        <strong id="kpi-completed">0</strong>
+      <article class="kpi-card rounded-xl bg-white dark:bg-slate-900 border border-line dark:border-slate-800 shadow-sm p-4 md:p-5 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-sky-400 to-sky-600 rounded-t-xl"></div>
+        <p class="text-[0.7rem] uppercase tracking-wider font-semibold text-muted">Completadas</p>
+        <strong class="block mt-1.5 text-2xl md:text-3xl font-extrabold text-ink dark:text-slate-100" id="kpi-completed">0</strong>
       </article>
-      <article class="kpi-card">
-        <p>Clientes unicos</p>
-        <strong id="kpi-clients">0</strong>
+      <article class="kpi-card rounded-xl bg-white dark:bg-slate-900 border border-line dark:border-slate-800 shadow-sm p-4 md:p-5 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-purple-400 to-purple-600 rounded-t-xl"></div>
+        <p class="text-[0.7rem] uppercase tracking-wider font-semibold text-muted">Clientes únicos</p>
+        <strong class="block mt-1.5 text-2xl md:text-3xl font-extrabold text-ink dark:text-slate-100" id="kpi-clients">0</strong>
       </article>
     </section>
 
-    <section class="panel panel--form reveal" aria-labelledby="form-title">
-      <div class="panel__header">
-        <h2 id="form-title">Registrar o editar cita</h2>
-        <p id="form-mode">Modo actual: nueva cita</p>
+    <!-- Chart -->
+    <section data-reveal class="chart-container" id="chart-container" aria-label="Distribución de estados">
+      <div class="rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-base font-extrabold text-ink dark:text-slate-100">Estado de citas</h2>
+            <p class="text-xs text-muted dark:text-slate-400">Distribución por estado</p>
+          </div>
+        </div>
+        <div class="flex justify-center" style="height: 220px;">
+          <canvas id="status-chart"></canvas>
+        </div>
       </div>
-
-      <form id="appointment-form" class="form" novalidate>
-        <input type="hidden" id="appointment-id">
-
-        <div class="field-group">
-          <label for="client-name">Nombre del cliente</label>
-          <input id="client-name" name="clientName" type="text" required maxlength="80" placeholder="Ej: Laura Ramirez">
-        </div>
-
-        <div class="field-row">
-          <div class="field-group">
-            <label for="client-phone">Telefono</label>
-            <input id="client-phone" name="clientPhone" type="tel" required maxlength="20" placeholder="Ej: +57 300 123 4567">
-          </div>
-          <div class="field-group">
-            <label for="service">Servicio</label>
-            <input id="service" name="service" type="text" required maxlength="80" placeholder="Ej: Consulta inicial">
-          </div>
-        </div>
-
-        <div class="field-row">
-          <div class="field-group">
-            <label for="date">Fecha</label>
-            <input id="date" name="date" type="date" required>
-          </div>
-          <div class="field-group">
-            <label for="time">Hora</label>
-            <input id="time" name="time" type="time" required>
-          </div>
-        </div>
-
-        <div class="field-group">
-          <label for="status">Estado</label>
-          <select id="status" name="status" required>
-            <option value="pendiente">Pendiente</option>
-            <option value="confirmada">Confirmada</option>
-            <option value="completada">Completada</option>
-            <option value="cancelada">Cancelada</option>
-          </select>
-        </div>
-
-        <div class="field-group">
-          <label for="notes">Notas</label>
-          <textarea id="notes" name="notes" rows="3" maxlength="280" placeholder="Notas de contexto para el equipo"></textarea>
-        </div>
-
-        <div class="form__actions">
-          <button type="submit" class="btn btn--primary" id="submit-btn">Guardar cita</button>
-          <button type="button" class="btn btn--neutral" id="cancel-edit-btn">Cancelar edicion</button>
-        </div>
-      </form>
     </section>
 
-    <section class="panel panel--table reveal" aria-labelledby="table-title">
-      <div class="panel__header">
-        <h2 id="table-title">Agenda de citas</h2>
-        <p>Filtra, ordena y gestiona el flujo operativo.</p>
-      </div>
-
-      <div class="toolbar">
-        <div class="toolbar__search">
-          <label for="search" class="sr-only">Buscar</label>
-          <input id="search" type="search" placeholder="Buscar por cliente, telefono o servicio">
+    <!-- Form Panel -->
+    <section data-reveal class="form-panel" id="form-panel" aria-labelledby="form-title">
+      <div class="rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-5 md:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 id="form-title" class="text-base font-extrabold text-ink dark:text-slate-100">Registrar o editar cita</h2>
+            <p class="text-xs text-muted dark:text-slate-400 mt-0.5" id="form-mode">Modo actual: nueva cita</p>
+          </div>
         </div>
 
-        <div class="toolbar__filters">
-          <label for="filter-status">Estado</label>
-          <select id="filter-status">
-            <option value="todos">Todos</option>
-            <option value="pendiente">Pendiente</option>
-            <option value="confirmada">Confirmada</option>
-            <option value="completada">Completada</option>
-            <option value="cancelada">Cancelada</option>
-          </select>
+        <form id="appointment-form" class="grid gap-4" novalidate>
+          <input type="hidden" id="appointment-id" />
 
-          <label for="filter-date">Fecha</label>
-          <input id="filter-date" type="date">
+          <div class="grid gap-1.5">
+            <label for="client-name" class="text-xs font-semibold text-ink-soft dark:text-slate-300">Nombre del cliente</label>
+            <input id="client-name" name="clientName" type="text" required maxlength="80" placeholder="Ej: Laura Ramírez" class="w-full rounded-lg border border-line-strong dark:border-slate-700 bg-surface-warm dark:bg-slate-800 px-3 py-2.5 text-sm text-ink dark:text-slate-200 placeholder:text-muted-light focus:border-brand-600 focus:ring-3 focus:ring-brand-600/15 outline-none transition-all" />
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div class="grid gap-1.5">
+              <label for="client-phone" class="text-xs font-semibold text-ink-soft dark:text-slate-300">Teléfono</label>
+              <input id="client-phone" name="clientPhone" type="tel" required maxlength="20" placeholder="+57 300 123 4567" class="w-full rounded-lg border border-line-strong dark:border-slate-700 bg-surface-warm dark:bg-slate-800 px-3 py-2.5 text-sm text-ink dark:text-slate-200 placeholder:text-muted-light focus:border-brand-600 focus:ring-3 focus:ring-brand-600/15 outline-none transition-all" />
+            </div>
+            <div class="grid gap-1.5">
+              <label for="service" class="text-xs font-semibold text-ink-soft dark:text-slate-300">Servicio</label>
+              <input id="service" name="service" type="text" required maxlength="80" placeholder="Ej: Consulta inicial" class="w-full rounded-lg border border-line-strong dark:border-slate-700 bg-surface-warm dark:bg-slate-800 px-3 py-2.5 text-sm text-ink dark:text-slate-200 placeholder:text-muted-light focus:border-brand-600 focus:ring-3 focus:ring-brand-600/15 outline-none transition-all" />
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div class="grid gap-1.5">
+              <label for="date" class="text-xs font-semibold text-ink-soft dark:text-slate-300">Fecha</label>
+              <input id="date" name="date" type="date" required class="w-full rounded-lg border border-line-strong dark:border-slate-700 bg-surface-warm dark:bg-slate-800 px-3 py-2.5 text-sm text-ink dark:text-slate-200 focus:border-brand-600 focus:ring-3 focus:ring-brand-600/15 outline-none transition-all" />
+            </div>
+            <div class="grid gap-1.5">
+              <label for="time" class="text-xs font-semibold text-ink-soft dark:text-slate-300">Hora</label>
+              <input id="time" name="time" type="time" required class="w-full rounded-lg border border-line-strong dark:border-slate-700 bg-surface-warm dark:bg-slate-800 px-3 py-2.5 text-sm text-ink dark:text-slate-200 focus:border-brand-600 focus:ring-3 focus:ring-brand-600/15 outline-none transition-all" />
+            </div>
+          </div>
+
+          <div class="grid gap-1.5">
+            <label for="status" class="text-xs font-semibold text-ink-soft dark:text-slate-300">Estado</label>
+            <select id="status" name="status" required class="w-full rounded-lg border border-line-strong dark:border-slate-700 bg-surface-warm dark:bg-slate-800 px-3 py-2.5 pr-8 text-sm text-ink dark:text-slate-200 focus:border-brand-600 focus:ring-3 focus:ring-brand-600/15 outline-none transition-all appearance-none bg-[length:10px] bg-[right_0.75rem_center] bg-no-repeat" style="background-image: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2378716c' d='M6 8L1 3h10z'/%3E%3C/svg%3E&quot;)">
+              <option value="pendiente">Pendiente</option>
+              <option value="confirmada">Confirmada</option>
+              <option value="completada">Completada</option>
+              <option value="cancelada">Cancelada</option>
+            </select>
+          </div>
+
+          <div class="grid gap-1.5">
+            <label for="notes" class="text-xs font-semibold text-ink-soft dark:text-slate-300">Notas</label>
+            <textarea id="notes" name="notes" rows="3" maxlength="280" placeholder="Notas de contexto para el equipo" class="w-full rounded-lg border border-line-strong dark:border-slate-700 bg-surface-warm dark:bg-slate-800 px-3 py-2.5 text-sm text-ink dark:text-slate-200 placeholder:text-muted-light focus:border-brand-600 focus:ring-3 focus:ring-brand-600/15 outline-none transition-all resize-vertical min-h-[80px]"></textarea>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="submit" class="btn--primary" id="submit-btn">Guardar cita</button>
+            <button type="button" class="btn--neutral" id="cancel-edit-btn">Cancelar edición</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Table Panel -->
+    <section data-reveal class="table-panel" id="table-panel" aria-labelledby="table-title">
+      <div class="rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-5 md:p-6">
+        <div class="mb-4">
+          <h2 id="table-title" class="text-base font-extrabold text-ink dark:text-slate-100">Agenda de citas</h2>
+          <p class="text-xs text-muted dark:text-slate-400">Filtra, ordena y gestiona el flujo operativo.</p>
         </div>
-      </div>
 
-      <div class="table-wrap" role="region" aria-label="Listado de citas">
-        <table>
-          <thead>
-            <tr>
-              <th>Cliente</th>
-              <th>Servicio</th>
-              <th>Fecha</th>
-              <th>Hora</th>
-              <th>Estado</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody id="appointment-body"></tbody>
-        </table>
-      </div>
+        <!-- Toolbar -->
+        <div class="grid sm:grid-cols-[1fr_auto] gap-3 items-end mb-4">
+          <div>
+            <label for="search" class="sr-only">Buscar</label>
+            <input id="search" type="search" placeholder="Buscar por cliente, teléfono o servicio" class="w-full rounded-lg border border-line-strong dark:border-slate-700 bg-surface-warm dark:bg-slate-800 px-3 py-2.5 text-sm text-ink dark:text-slate-200 placeholder:text-muted-light focus:border-brand-600 focus:ring-3 focus:ring-brand-600/15 outline-none transition-all" />
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-[auto_minmax(130px,1fr)_auto_minmax(130px,1fr)] gap-2 items-center">
+            <label for="filter-status" class="text-[0.65rem] uppercase tracking-wider font-semibold text-muted">Estado</label>
+            <select id="filter-status" class="rounded-lg border border-line-strong dark:border-slate-700 bg-surface-warm dark:bg-slate-800 px-2.5 py-2 text-xs text-ink dark:text-slate-200 focus:border-brand-600 focus:ring-3 focus:ring-brand-600/15 outline-none transition-all">
+              <option value="todos">Todos</option>
+              <option value="pendiente">Pendiente</option>
+              <option value="confirmada">Confirmada</option>
+              <option value="completada">Completada</option>
+              <option value="cancelada">Cancelada</option>
+            </select>
+            <label for="filter-date" class="text-[0.65rem] uppercase tracking-wider font-semibold text-muted">Fecha</label>
+            <input id="filter-date" type="date" class="rounded-lg border border-line-strong dark:border-slate-700 bg-surface-warm dark:bg-slate-800 px-2.5 py-2 text-xs text-ink dark:text-slate-200 focus:border-brand-600 focus:ring-3 focus:ring-brand-600/15 outline-none transition-all" />
+          </div>
+        </div>
 
-      <p id="empty-state" class="empty-state">No hay registros para mostrar con estos filtros.</p>
+        <!-- Table -->
+        <div class="overflow-auto rounded-xl border border-line dark:border-slate-800">
+          <table class="w-full min-w-[700px] border-collapse">
+            <thead>
+              <tr>
+                <th class="text-left bg-surface-soft dark:bg-slate-800/50 text-[0.7rem] uppercase tracking-widest font-bold text-ink-soft dark:text-slate-300 p-3 border-b-2 border-line dark:border-slate-700 sticky top-0 z-10">Cliente</th>
+                <th class="text-left bg-surface-soft dark:bg-slate-800/50 text-[0.7rem] uppercase tracking-widest font-bold text-ink-soft dark:text-slate-300 p-3 border-b-2 border-line dark:border-slate-700 sticky top-0 z-10">Servicio</th>
+                <th class="text-left bg-surface-soft dark:bg-slate-800/50 text-[0.7rem] uppercase tracking-widest font-bold text-ink-soft dark:text-slate-300 p-3 border-b-2 border-line dark:border-slate-700 sticky top-0 z-10">Fecha</th>
+                <th class="text-left bg-surface-soft dark:bg-slate-800/50 text-[0.7rem] uppercase tracking-widest font-bold text-ink-soft dark:text-slate-300 p-3 border-b-2 border-line dark:border-slate-700 sticky top-0 z-10">Hora</th>
+                <th class="text-left bg-surface-soft dark:bg-slate-800/50 text-[0.7rem] uppercase tracking-widest font-bold text-ink-soft dark:text-slate-300 p-3 border-b-2 border-line dark:border-slate-700 sticky top-0 z-10">Estado</th>
+                <th class="text-left bg-surface-soft dark:bg-slate-800/50 text-[0.7rem] uppercase tracking-widest font-bold text-ink-soft dark:text-slate-300 p-3 border-b-2 border-line dark:border-slate-700 sticky top-0 z-10">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="appointment-body"></tbody>
+          </table>
+        </div>
+
+        <p id="empty-state" class="hidden items-center justify-center gap-2 mt-3 p-6 rounded-xl bg-surface-soft dark:bg-slate-800/50 border-2 border-dashed border-line-strong dark:border-slate-700 text-sm font-medium text-muted dark:text-slate-400">
+          No hay registros para mostrar con estos filtros.
+        </p>
+      </div>
     </section>
   </main>
 
+  <!-- ─── Row Template ─── -->
   <template id="row-template">
-    <tr>
-      <td>
+    <tr class="transition-colors duration-150 even:bg-[rgba(250,247,242,0.5)] dark:even:bg-slate-800/30 hover:bg-brand-600/5 dark:hover:bg-brand-400/5">
+      <td class="p-3 border-b border-line dark:border-slate-800 align-middle">
         <div class="client-cell">
-          <strong data-client-name></strong>
-          <span data-client-phone></span>
+          <strong class="block text-sm text-ink dark:text-slate-200" data-client-name></strong>
+          <span class="block text-xs text-muted dark:text-slate-400" data-client-phone></span>
         </div>
       </td>
-      <td data-service></td>
-      <td data-date></td>
-      <td data-time></td>
-      <td><span class="status-pill" data-status></span></td>
-      <td>
-        <div class="row-actions">
-          <button type="button" class="btn btn--table" data-action="toggle">Cambiar estado</button>
-          <button type="button" class="btn btn--table" data-action="edit">Editar</button>
-          <button type="button" class="btn btn--table-danger" data-action="delete">Eliminar</button>
+      <td class="p-3 border-b border-line dark:border-slate-800 align-middle text-sm text-ink dark:text-slate-300" data-service></td>
+      <td class="p-3 border-b border-line dark:border-slate-800 align-middle text-sm text-ink dark:text-slate-300" data-date></td>
+      <td class="p-3 border-b border-line dark:border-slate-800 align-middle text-sm text-ink dark:text-slate-300" data-time></td>
+      <td class="p-3 border-b border-line dark:border-slate-800 align-middle"><span class="status-pill" data-status></span></td>
+      <td class="p-3 border-b border-line dark:border-slate-800 align-middle">
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" class="btn--table" data-action="toggle">Cambiar estado</button>
+          <button type="button" class="btn--table" data-action="edit">Editar</button>
+          <button type="button" class="btn--table-danger" data-action="delete">Eliminar</button>
         </div>
       </td>
     </tr>
   </template>
 
-  <script src="config/config.js"></script>
-
-  <script>
-    (function() {
-      var els = document.querySelectorAll('.reveal');
-      if ('IntersectionObserver' in window && els.length) {
-        var obs = new IntersectionObserver(function(entries) {
-          entries.forEach(function(entry) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('is-visible');
-              obs.unobserve(entry.target);
-            }
-          });
-        }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
-        els.forEach(function(el) { obs.observe(el); });
-      } else {
-        els.forEach(function(el) { el.classList.add('is-visible'); });
-      }
-    })();
-  </script>
-  <script src="js/app.js"></script>
 </body>
 </html>

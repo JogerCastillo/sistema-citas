@@ -124,8 +124,6 @@ const appointmentSchema = z.object({
 });
 
 const statusSchema = z.object({ status: z.enum(VALID_STATUSES) });
-
-// Esquema para validar IDs en los parámetros de ruta
 const idSchema = z.string().uuid();
 
 function sortByDateTime(items) {
@@ -214,7 +212,7 @@ app.post('/api/appointments', requireAuth, async (req, res) => {
   try {
     const parsed = appointmentSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({ message: 'Datos invalidos.', issues: parsed.error.issues });
+      return res.status(400).json({ message: 'Datos invalidos.' });
     }
 
     const appointments = await readAppointments();
@@ -242,7 +240,7 @@ app.put('/api/appointments/:id', requireAuth, async (req, res) => {
 
     const parsed = appointmentSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({ message: 'Datos invalidos.', issues: parsed.error.issues });
+      return res.status(400).json({ message: 'Datos invalidos.' });
     }
 
     const appointments = await readAppointments();

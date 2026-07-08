@@ -1,37 +1,54 @@
 # Sistema de Gestion de Citas
 
-Aplicacion para gestionar agenda, clientes y estados de operacion. Esta pensada para portafolio, pero conserva una estructura util para un escenario real.
+Aplicacion para gestionar agenda, clientes y estados de operacion con respaldo automatico entre API y almacenamiento local.
 
-## Lo esencial
-- Registro, edicion, eliminacion y cambio de estado de citas.
-- Busqueda por texto y filtros por estado o fecha.
-- Indicadores rapidos para entender la carga operativa.
-- Autenticacion JWT con roles.
-- Fallback local con `localStorage` si la API no esta disponible.
+## Funcionalidades
+- CRUD completo de citas
+- Busqueda por texto y filtros por estado o fecha
+- Indicadores de carga operativa (citas hoy, pendientes, completadas, clientes unicos)
+- Grafico de distribucion por estado
+- Autenticacion JWT con roles (admin y asesor)
+- Modo local con persistencia en localStorage
 
 ## Stack
-- Frontend: HTML, CSS y JavaScript.
-- Backend: Node.js, Express, Zod y JSON Web Token.
-- Persistencia: archivo JSON en `backend/data/appointments.json`.
+- Frontend: TypeScript, Tailwind CSS v4, Chart.js, Vite
+- Backend: Node.js, Express, Helmet, express-rate-limit, Zod, JWT
+- Persistencia: archivo JSON (backend) y localStorage (frontend)
 
 ## Ejecucion local
-1. Ir a la carpeta `backend`.
-2. Copiar `backend/.env.example` a `backend/.env`.
-3. Definir `JWT_SECRET`, `CREATE_DEV_USERS=true`, `ADMIN_PASSWORD` y `ASESOR_PASSWORD`.
-4. Instalar dependencias con `npm install`.
-5. Iniciar la API con `npm start`.
-6. Abrir `index.html` en el navegador.
 
-## Roles
-- `admin`: acceso completo, incluido eliminar.
-- `asesor`: puede crear, editar y cambiar estado.
+```bash
+# Frontend (terminal 1)
+npm install
+npm run dev
 
-## Endpoints
-- `GET /api/health`
-- `POST /api/auth/login`
-- `GET /api/auth/me`
-- `GET /api/appointments`
-- `POST /api/appointments`
-- `PUT /api/appointments/:id`
-- `PATCH /api/appointments/:id/status`
-- `DELETE /api/appointments/:id`
+# Backend (terminal 2)
+cd backend
+cp .env.example .env
+# Editar .env con JWT_SECRET y credenciales
+npm install
+npm start
+```
+
+Abrir http://localhost:5173 en el navegador.
+
+## Despliegue
+
+### Frontend (Netlify)
+Conectar el repositorio a Netlify. El archivo `netlify.toml` contiene la configuracion necesaria. Definir las variables de entorno `VITE_API_BASE_URL` en Netlify.
+
+### Backend (Render, Railway o similar)
+Desplegar la carpeta `backend` como servicio Node.js con las variables de entorno configuradas.
+
+## API
+
+| Metodo | Ruta | Autenticacion |
+|--------|------|---------------|
+| GET | /api/health | No |
+| POST | /api/auth/login | No |
+| GET | /api/auth/me | JWT |
+| GET | /api/appointments | JWT |
+| POST | /api/appointments | JWT |
+| PUT | /api/appointments/:id | JWT |
+| PATCH | /api/appointments/:id/status | JWT |
+| DELETE | /api/appointments/:id | JWT (admin) |

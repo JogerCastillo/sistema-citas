@@ -1,0 +1,22 @@
+{
+  "name": "sistema-citas",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Sistema de Gestion de Citas — Portfolio Project",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "backend": "cd backend && npm start"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.7.0",
+    "vite": "^6.3.0"
+  },
+  "dependencies": {
+    "chart.js": "^4.4.0"
+  }
+}
